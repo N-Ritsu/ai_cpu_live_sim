@@ -38,6 +38,7 @@ Claude(このプロジェクトのコード)は、**配置・大きさ・動き*
 
 確認用:
 
+- **モデルの確認ページ**: 開発用のサーバーを動かして、`http://localhost:5173/viewer.html?key=apartment` を開くと、そのモデルを、**正面(+z)・右・後ろ・左の4方向**から見られる。ゲームと同じ大きさ合わせをして、人(1.7 m の赤い柱)と並べ、正面の向きに黄色の矢印を出す。下に、ゲームでの大きさと三角形の数が出る。**入口が「正面」の絵に写っていれば、向きは合っている**(写っていなければ、manifest の `rotY` で回す)。
 - `npm run make-test-models` で、確認用の簡単なモデル(箱の組み合わせ。正面に黄色の印)を、`game/public/models-test/` に作る。`?models=models-test` を付けて開くと、それを読み込む。
 - `npm run model-check`: 読み込み・大きさ合わせ・入れ替え・建物の中での切り替えの検査(9件)。
 
@@ -225,3 +226,13 @@ simple wooden chair / potted indoor plant / floor lamp with fabric shade / low w
 ```
 bird's-eye view of a small cozy Japanese countryside town, a central plaza with an old stone well, a short shopping street with colorful striped awnings, a row of three-story apartment buildings, a neighborhood of small family houses along a quiet street, a convenience store, a small police box, a red barn and fenced pasture with cows and sheep, green lawns and gray roads, stylized low-poly game art, soft pastel colors, sunny afternoon
 ```
+
+
+## 1つ目: アパート(`田舎のアパート.glb`)
+
+- 最初のもの(`apartment_512.glb`・`apartment_2k.glb`)は、**約474万三角形・約178 MB**で、重すぎた。512版と2k版の差は、テクスチャ(約0.2 MB と 1.8 MB)だけで、重さのほとんどは形(三角形の数)だった。アパートは5棟あるので、このままでは、村全体の150倍以上の三角形になる。
+- 作り直した `田舎のアパート.glb` は、**約1.6万三角形・0.63 MB**・テクスチャ 512×512 が1枚。軽さは十分。
+- `manifest.json` で、ファイル名を指定して読み込む(`{"apartment": {"file": "田舎のアパート.glb"}}`)。日本語のファイル名も読める。
+- 確認ページで、**入口が正面(+z)に写っている**ので、向きの補正は要らない。ゲームでの大きさは、幅 7.1 × 高さ 8.5 × 奥行き 3.6 m(奥行きの浅い建物)。
+- 看板(「アパート1」など)は、いまの形の壁の前(奥行き 8 m 想定)に付けていたため、モデルの前に浮いてしまう。**看板を、モデルの正面の面に付け直す**ようにした。建物の中にいる間は、元の位置(いまの形の壁の前)に戻す。
+- テクスチャ 512 で、少し離れて見る分には、十分。近づくと、ぼやける(2k版にするかは、ゲームで近くから見て決める)。
